@@ -3171,6 +3171,59 @@
             .cpg-hero-inner h1 { font-size: 2rem; }
         }
     </style>
+<style id="leomox-links-captcha-css">
+/* ── Leomox symbol: ~20px tall, aspect ratio preserved, no background ── */
+.leomox-ico{height:20px;width:auto;display:inline-block;vertical-align:-4px;object-fit:contain;flex-shrink:0}
+.login-portal-icon .leomox-ico{height:22px;vertical-align:middle}
+.portal-option-icon .leomox-ico{height:20px;vertical-align:middle}
+.mobile-portal-btn .leomox-ico{height:20px;vertical-align:-5px}
+
+/* ── Footer social: wrap so added icons never overflow, plus brand colours ── */
+.footer-social{flex-wrap:wrap}
+.footer-social-icon.x{background:#000}
+.footer-social-icon.wa{background:#25D366}
+.footer-social-icon.tg{background:#229ED9}
+.footer-social-icon.pin{background:#E60023}
+.footer-social-icon.custom{background:#4a5568}
+
+/* ── Added portals (same Leomox green as the primary buttons) ── */
+.login-portal-card.custom-portal-card{background:linear-gradient(135deg,#4FA61F,#2c7a7b)}
+.login-portal-card.custom-portal-card .login-portal-icon{background:rgba(255,255,255,.95)}   /* white tile so the green symbol stands out */
+.btn-custom-portal{display:flex;justify-content:center;align-items:center;gap:.4rem;font-family:'Outfit',sans-serif;font-weight:700;text-decoration:none;cursor:pointer;border:none;transition:all .25s ease;background:linear-gradient(135deg,#4FA61F,#2c7a7b);color:#fff !important;box-shadow:0 4px 14px rgba(79,166,31,.35)}
+.btn-custom-portal:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(79,166,31,.5)}
+.btn-custom-portal .leomox-ico{background:#fff;border-radius:7px;padding:2px;box-sizing:content-box}
+.portal-dropdown{max-height:min(70vh,480px);overflow-y:auto}
+
+/* ── Settings: added social / portal rows (inputs match .hrms-form-field inputs) ── */
+.wc-dyn-head{margin:1.1rem 0 .5rem;font-size:.82rem;font-weight:600;color:#4a5568}
+.wc-dyn-rows{display:flex;flex-direction:column;gap:.6rem;margin-bottom:.75rem}
+.wc-dyn-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.wc-dyn-row .wc-platform{flex:0 0 180px}
+.wc-dyn-row .wc-name{flex:1 1 170px}
+.wc-dyn-row .wc-url{flex:3 1 260px}
+.wc-dyn-row .wc-remove{flex:0 0 auto}
+.wc-dyn-row input,.wc-dyn-row select{background:#fff;color:#1a202c;border:1.5px solid #e2e8f0;border-radius:9px;padding:.65rem .9rem;font-size:.9rem;font-family:inherit;box-sizing:border-box;min-width:0}
+.wc-dyn-row input:focus,.wc-dyn-row select:focus{outline:none;border-color:#66D12F;box-shadow:0 0 0 3px rgba(102,209,47,.18)}
+.wc-dyn-row .wc-err{flex:1 0 100%;color:#e53e3e;font-size:.8rem;display:none}
+.wc-dyn-row .wc-err:not(:empty){display:block}
+.wc-add-btn{padding:.5rem 1rem;font-size:.85rem}
+.wc-invalid{border-color:#e53e3e !important;box-shadow:0 0 0 3px rgba(229,62,62,.12) !important}
+.wc-errors{background:#fff5f5;border:1px solid #feb2b2;color:#c53030;border-radius:9px;padding:.7rem 1rem;font-size:.85rem;margin-bottom:.9rem}
+.wc-errors ul{margin:.35rem 0 0 1.1rem;padding:0}
+@media (max-width:600px){
+  .wc-dyn-row .wc-platform,.wc-dyn-row .wc-name,.wc-dyn-row .wc-url{flex:1 1 100%}
+  .wc-dyn-row .wc-remove{margin-left:auto}
+}
+
+/* ── Login CAPTCHA (above the Sign-In button) ── */
+.captcha-wrap{display:flex;flex-direction:column;gap:.35rem;margin:.15rem 0 .35rem}
+.captcha-wrap .captcha-box{min-height:0;width:100%}
+.captcha-msg{font-size:.8rem;min-height:1.1em;color:#718096}
+.captcha-msg.ok{color:#2f855a}
+.captcha-msg.err{color:#e53e3e}
+.captcha-retry{background:none;border:none;color:#4FA61F;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:inherit}
+.login-btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:grayscale(.15)}
+</style>
 </head>
 <body>
         <div id="loading-overlay">
@@ -3986,7 +4039,8 @@
                                     <button class="toggle-pass" onclick="togglePass('adminPass', this)">👁</button>
                                 </div>
                             </div>
-                            <button class="login-btn admin-btn" onclick="adminLogin()">Login as Admin →</button>
+                            <div class="captcha-wrap"><div id="adminCaptcha" class="captcha-box"></div><div id="adminCaptchaMsg" class="captcha-msg" role="status" aria-live="polite"></div></div>
+                            <button class="login-btn admin-btn" id="adminSignInBtn" onclick="adminLogin()" disabled>Login as Admin →</button>
                             <div class="login-forgot-row">
                                 <button class="forgot-link" onclick="openForgot('admin')">Need help signing in?</button>
                             </div>
@@ -4014,7 +4068,8 @@
                                     <button class="toggle-pass" onclick="togglePass('userPass', this)">👁</button>
                                 </div>
                             </div>
-                            <button class="login-btn user-btn" onclick="userLogin()">Login as User →</button>
+                            <div class="captcha-wrap"><div id="userCaptcha" class="captcha-box"></div><div id="userCaptchaMsg" class="captcha-msg" role="status" aria-live="polite"></div></div>
+                            <button class="login-btn user-btn" id="userSignInBtn" onclick="userLogin()" disabled>Login as User →</button>
                             <div class="login-forgot-row">
                                 <button class="forgot-link" onclick="openForgot('user')">Need help signing in?</button>
                             </div>
@@ -4458,7 +4513,11 @@
                     alert('Your session has expired. Please log in again.');
                 }
             }
-            if (!res.ok) throw new Error((data && data.error) || ('Request failed (' + res.status + ')'));
+            if (!res.ok) {
+                const err = new Error((data && data.error) || ('Request failed (' + res.status + ')'));
+                err.status = res.status; err.data = data;
+                throw err;
+            }
             return data;
         }
 
@@ -4548,6 +4607,7 @@
         function openLoginCard(cardId, fieldsId, btnId) {
             document.getElementById(fieldsId).style.display = 'flex';
             document.getElementById(btnId).style.display = 'none';
+            if (cardId === 'adminCard') ensureCaptcha('admin'); else if (cardId === 'userCard') ensureCaptcha('user');
         }
         function closeLoginCard(cardId, fieldsId) {
             document.getElementById(fieldsId).style.display = 'none';
@@ -4564,14 +4624,170 @@
         window.togglePass = togglePass;
 
         // ── Auth ──────────────────────────────────────────────────────────
+        // ── Login CAPTCHA — Cloudflare Turnstile (Managed mode) ──────────────
+        // The widget only produces a single-use token. The SERVER verifies that token with
+        // Cloudflare's Siteverify (routes/auth.routes.js) before it looks at the password, so
+        // calling /api/auth/login directly without a valid token is refused. The *site* key
+        // arrives from /api/auth/captcha-config; no secret key is ever present in this file.
+        const CAPTCHA = {
+            cfg: null, scriptPromise: null,
+            admin: { widgetId: null, token: null, loading: false, retryHint: false, box: 'adminCaptcha', msg: 'adminCaptchaMsg', btn: 'adminSignInBtn' },
+            user:  { widgetId: null, token: null, loading: false, retryHint: false, box: 'userCaptcha',  msg: 'userCaptchaMsg',  btn: 'userSignInBtn'  }
+        };
+        let loginInFlight = false;   // stops a second sign-in starting while one is running
+
+        function captchaMsg(kind, text, tone, retry) {
+            const el = document.getElementById(CAPTCHA[kind].msg);
+            if (!el) return;
+            el.className = 'captcha-msg' + (tone ? ' ' + tone : '');
+            el.textContent = text || '';
+            if (retry) {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'captcha-retry'; b.textContent = 'Retry';
+                b.onclick = function () { retryCaptcha(kind); };
+                el.appendChild(document.createTextNode(' '));
+                el.appendChild(b);
+            }
+        }
+        function captchaButton(kind, enabled) {
+            const b = document.getElementById(CAPTCHA[kind].btn);
+            if (b) b.disabled = !enabled;
+        }
+
+        async function captchaConfig() {
+            if (CAPTCHA.cfg) return CAPTCHA.cfg;
+            try {
+                const c = await apiFetch('/auth/captcha-config');
+                if (c && c.enabled && c.siteKey) { CAPTCHA.cfg = c; return c; }
+                return { enabled: false };
+            } catch (e) { return { enabled: false, unreachable: true }; }
+        }
+
+        // Loaded on demand (first time a login card is opened) rather than for every
+        // visitor of the marketing site.
+        function loadTurnstileScript() {
+            if (window.turnstile) return Promise.resolve();
+            if (CAPTCHA.scriptPromise) return CAPTCHA.scriptPromise;
+            CAPTCHA.scriptPromise = new Promise(function (resolve, reject) {
+                const s = document.createElement('script');
+                s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+                s.async = true; s.defer = true;
+                s.onload = function () { window.turnstile ? resolve() : reject(new Error('turnstile unavailable')); };
+                s.onerror = function () { reject(new Error('script blocked')); };
+                document.head.appendChild(s);
+            }).catch(function (err) { CAPTCHA.scriptPromise = null; throw err; });
+            return CAPTCHA.scriptPromise;
+        }
+
+        async function ensureCaptcha(kind) {
+            const st = CAPTCHA[kind];
+            if (st.widgetId !== null || st.loading) return;
+            const box = document.getElementById(st.box);
+            if (!box) return;
+            st.loading = true;
+            captchaButton(kind, false);                       // sign-in stays locked until a token exists
+            captchaMsg(kind, 'Loading security verification…');
+            try {
+                const cfg = await captchaConfig();
+                if (!cfg.enabled) {
+                    captchaMsg(kind, cfg.unreachable
+                        ? 'Could not reach the server for security verification.'
+                        : 'Security verification is not configured. Please contact your administrator.', 'err', !!cfg.unreachable);
+                    return;
+                }
+                try { await loadTurnstileScript(); }
+                catch (e) {
+                    captchaMsg(kind, 'Security verification could not be loaded. Check your connection or any content blocker.', 'err', true);
+                    return;
+                }
+                captchaMsg(kind, 'Verifying that you are human…');
+                const narrow = box.clientWidth > 0 && box.clientWidth < 300;
+                st.widgetId = window.turnstile.render('#' + st.box, {
+                    sitekey: cfg.siteKey,
+                    theme: 'light',
+                    size: narrow ? 'compact' : 'flexible',
+                    callback: function (token) {
+                        st.token = token;
+                        captchaButton(kind, true);
+                        // after a failed attempt, say so — otherwise a silent re-verify looks like nothing happened
+                        captchaMsg(kind, st.retryHint ? '✓ Verified — please sign in again.' : '✓ Verified', 'ok');
+                        st.retryHint = false;
+                    },
+                    'expired-callback': function () {
+                        st.token = null; captchaButton(kind, false);
+                        captchaMsg(kind, 'Verification expired — please verify again.', 'err');
+                    },
+                    'timeout-callback': function () {
+                        st.token = null; captchaButton(kind, false);
+                        captchaMsg(kind, 'Verification timed out — please try again.', 'err', true);
+                    },
+                    'error-callback': function () {
+                        st.token = null; captchaButton(kind, false);
+                        captchaMsg(kind, 'Verification error — please retry.', 'err', true);
+                        return true;
+                    },
+                    'before-interactive-callback': function () { captchaMsg(kind, 'Please complete the verification above.'); },
+                    'after-interactive-callback': function () { captchaMsg(kind, 'Verifying that you are human…'); }
+                });
+            } catch (e) {
+                captchaMsg(kind, 'Security verification could not start. Please retry.', 'err', true);
+            } finally { st.loading = false; }
+        }
+
+        function retryCaptcha(kind) {
+            const st = CAPTCHA[kind];
+            if (st.widgetId !== null && window.turnstile) { resetCaptcha(kind); return; }
+            ensureCaptcha(kind);
+        }
+
+        // Tokens are single-use, so after EVERY sign-in attempt — success or failure — the
+        // widget is reset to obtain a fresh one. keepMessage leaves the visitor's error text on
+        // screen while that happens (otherwise the reset would instantly overwrite
+        // "verification failed" with "Verifying…").
+        function resetCaptcha(kind, keepMessage) {
+            const st = CAPTCHA[kind];
+            st.token = null;
+            captchaButton(kind, false);
+            if (st.widgetId !== null && window.turnstile) {
+                try { window.turnstile.reset(st.widgetId); } catch (e) { /* widget gone — ensureCaptcha will re-render */ }
+                if (!keepMessage) captchaMsg(kind, 'Verifying that you are human…');
+            }
+        }
+
+        // Posts the credentials together with the CAPTCHA token. Returns the login result, or
+        // null if the attempt failed / was blocked (the error has already been shown).
+        async function captchaLogin(kind, uid, pwd) {
+            const st = CAPTCHA[kind];
+            if (loginInFlight) return null;
+            if (!st.token) {
+                captchaMsg(kind, 'Please complete the security verification first.', 'err');
+                ensureCaptcha(kind);
+                return null;
+            }
+            loginInFlight = true;
+            let captchaProblem = false;
+            const btn = document.getElementById(st.btn);
+            const label = btn ? btn.textContent : '';
+            if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
+            try {
+                return await apiFetch('/auth/login', { method: 'POST', body: { id: uid, password: pwd, captchaToken: st.token } });
+            } catch (e) {
+                if (e.data && e.data.captcha) { captchaProblem = true; st.retryHint = true; captchaMsg(kind, e.message, 'err'); }   // verification problem → shown by the widget
+                else alert(e.message);                                                                                              // credentials problem → existing behaviour
+                return null;
+            } finally {
+                loginInFlight = false;
+                if (btn) btn.textContent = label;
+                resetCaptcha(kind, captchaProblem);
+            }
+        }
+
         async function adminLogin() {
             const uid = document.getElementById('adminUID').value.trim();
             const pwd = document.getElementById('adminPass').value.trim();
             if (!uid || !pwd) { alert('Please enter User ID and Password.'); return; }
-            let result;
-            try {
-                result = await apiFetch('/auth/login', { method: 'POST', body: { id: uid, password: pwd } });
-            } catch (e) { alert(e.message); return; }
+            const result = await captchaLogin('admin', uid, pwd);
+            if (!result) return;
             if (result.token) localStorage.setItem('lm_token', result.token);
             HRMS.currentUser = result.user;
             resetSessionTimer();
@@ -4587,10 +4803,8 @@
             const uid = document.getElementById('userUID').value.trim();
             const pwd = document.getElementById('userPass').value.trim();
             if (!uid || !pwd) { alert('Please enter User ID and Password.'); return; }
-            let result;
-            try {
-                result = await apiFetch('/auth/login', { method: 'POST', body: { id: uid, password: pwd } });
-            } catch (e) { alert(e.message); return; }
+            const result = await captchaLogin('user', uid, pwd);
+            if (!result) return;
             if (result.token) localStorage.setItem('lm_token', result.token);
             HRMS.currentUser = result.user;
             resetSessionTimer();
@@ -6917,24 +7131,33 @@
               + '</div></div>'
 
               + '<div class="hrms-card" style="margin-bottom:1.2rem;">'
-              + '<h4 style="color:#66D12F;margin-bottom:1rem;">🔗 Social Media Links</h4>'
+              + '<h4 style="color:#66D12F;margin-bottom:1rem;">' + leomoxIcon() + ' Social Media Links</h4>'
               + '<p style="color:#9aa5b4;font-size:0.85rem;margin-bottom:1rem;">Icons are always visible in the footer. Add a URL here to point one at your real page — until then it links to \'#\'.</p>'
               + '<div class="hrms-form-grid">'
               + '<div class="hrms-form-field"><label>Facebook URL</label><input id="wc_facebook" placeholder="https://facebook.com/yourpage" value="' + escapeHTML(c.facebook_url||'') + '"></div>'
               + '<div class="hrms-form-field"><label>Instagram URL</label><input id="wc_instagram" placeholder="https://instagram.com/yourpage" value="' + escapeHTML(c.instagram_url||'') + '"></div>'
               + '<div class="hrms-form-field"><label>LinkedIn URL</label><input id="wc_linkedin" placeholder="https://linkedin.com/company/yourpage" value="' + escapeHTML(c.linkedin_url||'') + '"></div>'
               + '<div class="hrms-form-field"><label>YouTube URL</label><input id="wc_youtube" placeholder="https://youtube.com/@yourchannel" value="' + escapeHTML(c.youtube_url||'') + '"></div>'
-              + '</div></div>'
+              + '</div>'
+              + '<div class="wc-dyn-head">Additional social media links</div>'
+              + '<div id="wc_social_rows" class="wc-dyn-rows">' + wcRowsHTML('social', c.social_links) + '</div>'
+              + '<button type="button" class="hrms-btn-primary wc-add-btn" onclick="wcAddRow(\'social\')">+ Add Social Media Link</button>'
+              + '</div>'
 
               + '<div class="hrms-card" style="margin-bottom:1.2rem;">'
-              + '<h4 style="color:#66D12F;margin-bottom:0.4rem;">🔗 Portal URLs</h4>'
+              + '<h4 style="color:#66D12F;margin-bottom:0.4rem;">' + leomoxIcon() + ' Portal URLs</h4>'
               + '<p style="color:#9aa5b4;font-size:0.85rem;margin-bottom:1rem;">These URLs appear on the Login page and in the logged-in portal launcher. Update them here whenever you redeploy a portal to a new address — no code change needed.</p>'
               + '<div class="hrms-form-grid">'
               + '<div class="hrms-form-field" style="grid-column:1/-1"><label>SMS Portal URL</label><input id="wc_sms_portal_url" placeholder="https://your-sms-portal.example.com" value="' + escapeHTML(c.sms_portal_url || '/sms-portal.html') + '"></div>'
               + '<div class="hrms-form-field" style="grid-column:1/-1"><label>Voice Agent URL</label><input id="wc_voice_agent_url" placeholder="https://your-voice-agent.example.com/login" value="' + escapeHTML(c.voice_agent_url || 'https://voice-agent-3mph.onrender.com/login') + '"></div>'
-              + '</div></div>'
+              + '</div>'
+              + '<div class="wc-dyn-head">Additional portal URLs</div>'
+              + '<div id="wc_portal_rows" class="wc-dyn-rows">' + wcRowsHTML('portal', c.portal_links) + '</div>'
+              + '<button type="button" class="hrms-btn-primary wc-add-btn" onclick="wcAddRow(\'portal\')">+ Add Portal URL</button>'
+              + '</div>'
 
               + '<div style="display:flex;gap:1rem;align-items:center;">'
+              + '<div id="wc_errors" class="wc-errors" role="alert" style="display:none"></div>'
               + '<button class="hrms-btn-primary" onclick="saveWebsiteContent()">💾 Save & Apply to Website</button>'
               + '<span id="wc_saved" style="color:#48bb78;font-size:0.85rem;display:none;">✅ Saved & applied!</span>'
               + '</div>';
@@ -6942,6 +7165,252 @@
 
         // Accepts a URL with or without a scheme and normalizes it; returns
         // '' untouched so an empty field means "hide this icon".
+        // ── Leomox symbol (used as the web / portal icon) ────────────────────
+        // Inline data URI — the same asset approach as every other image in this file.
+        // Background made transparent and cropped to the artwork; shown ~20px tall
+        // (see .leomox-ico) with width:auto so the aspect ratio is never distorted.
+        const LEOMOX_ICON_SRC = 'data:image/png;base64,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';
+        function leomoxIcon(extraClass) {
+            return '<img class="leomox-ico' + (extraClass ? ' ' + extraClass : '') + '" src="' + LEOMOX_ICON_SRC + '" alt="" aria-hidden="true">';
+        }
+
+        // ── Website settings: additional social links & portal URLs ──────────
+        // The original six fields (Facebook / Instagram / LinkedIn / YouTube, SMS Portal, Voice
+        // Agent) are untouched. Anything an admin adds on top is saved in the same settings
+        // object as two lists: social_links [{platform,name,url}] and portal_links [{name,url}].
+        const SOCIAL_PLATFORM_LIST = [
+            ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn'], ['youtube', 'YouTube'],
+            ['x', 'X (Twitter)'], ['whatsapp', 'WhatsApp'], ['telegram', 'Telegram'], ['pinterest', 'Pinterest'], ['custom', 'Custom…']
+        ];
+        const SOCIAL_CLASS = { facebook: 'fb', instagram: 'ig', linkedin: 'li', youtube: 'yt', x: 'x', whatsapp: 'wa', telegram: 'tg', pinterest: 'pin', custom: 'custom' };
+        const WC_MAX_ROWS = 100;
+        // Glyphs for the platforms that have no icon in the original footer (white on brand colour).
+        const SOCIAL_SVG = {
+            x: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+            whatsapp: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>',
+            telegram: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+            pinterest: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12.017 24c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001 12.017.001z"/></svg>',
+            custom: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+        };
+
+        function wcPlatformLabel(key) {
+            for (let i = 0; i < SOCIAL_PLATFORM_LIST.length; i++) if (SOCIAL_PLATFORM_LIST[i][0] === key) return SOCIAL_PLATFORM_LIST[i][1];
+            return '';
+        }
+
+        function wcRowHTML(kind, item) {
+            item = item || {};
+            const isSocial = kind === 'social';
+            let h = '<div class="wc-dyn-row" data-kind="' + kind + '"' + (item._saved ? ' data-saved="1"' : '') + '>';
+            if (isSocial) {
+                const plat = SOCIAL_CLASS[item.platform] ? item.platform : (item.platform ? 'custom' : 'facebook');
+                h += '<select class="wc-platform" aria-label="Platform" onchange="wcPlatformChanged(this)">'
+                   + SOCIAL_PLATFORM_LIST.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === plat ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('')
+                   + '</select>';
+                h += '<input class="wc-name" type="text" maxlength="60" placeholder="Platform name" aria-label="Custom platform name" value="'
+                   + escapeHTML(plat === 'custom' ? (item.name || '') : '') + '"' + (plat === 'custom' ? '' : ' style="display:none"') + '>';
+            } else {
+                h += '<input class="wc-name" type="text" maxlength="60" placeholder="Portal name (e.g. CRM Portal)" aria-label="Portal name" value="' + escapeHTML(item.name || '') + '">';
+            }
+            h += '<input class="wc-url" type="text" inputmode="url" autocomplete="off" placeholder="'
+               + (isSocial ? 'https://…' : 'https://crm.leomox.in') + '" aria-label="URL" value="' + escapeHTML(item.url || '') + '">';
+            h += '<button type="button" class="hrms-btn-sm danger wc-remove" title="Remove" aria-label="Remove" onclick="wcRemoveRow(this)">🗑️</button>';
+            h += '<div class="wc-err" role="alert"></div></div>';
+            return h;
+        }
+        function wcRowsHTML(kind, list) {
+            return (Array.isArray(list) ? list : []).map(function (it) { return wcRowHTML(kind, Object.assign({}, it, { _saved: true })); }).join('');
+        }
+
+        function wcAddRow(kind) {
+            const wrap = document.getElementById('wc_' + kind + '_rows');
+            if (!wrap) return;
+            if (wrap.children.length >= WC_MAX_ROWS) { alert('You can add up to ' + WC_MAX_ROWS + ' entries.'); return; }
+            wrap.insertAdjacentHTML('beforeend', wcRowHTML(kind));
+            const row = wrap.lastElementChild;
+            const first = row.querySelector(kind === 'social' ? '.wc-url' : '.wc-name');
+            if (first) first.focus();
+        }
+        function wcPlatformChanged(sel) {
+            const row = sel.closest('.wc-dyn-row');
+            const name = row.querySelector('.wc-name');
+            const custom = sel.value === 'custom';
+            name.style.display = custom ? '' : 'none';
+            if (custom) name.focus(); else name.value = '';
+        }
+        // Rows that were saved (or that already contain text) ask first. Removal only takes
+        // effect on the website once "Save & Apply" is clicked.
+        function wcRemoveRow(btn) {
+            const row = btn.closest('.wc-dyn-row');
+            const name = row.querySelector('.wc-name').value.trim();
+            const url = row.querySelector('.wc-url').value.trim();
+            const plat = row.querySelector('.wc-platform');
+            const label = name || (plat ? wcPlatformLabel(plat.value) : '') || 'this entry';
+            if (row.dataset.saved === '1' || name || url) {
+                if (!confirm('Remove "' + label + '"?\n\nIt will be deleted from the website when you click "Save & Apply to Website".')) return;
+            }
+            row.remove();
+        }
+
+        // Returns the cleaned URL, '' when empty, or null when invalid. http(s) only (any domain
+        // or subdomain); a bare "crm.example.com" gets https:// added. Portals may also be a
+        // same-site path such as /sms-portal.html (the SMS default).
+        function wcClean(raw, allowRelative) {
+            let v = String(raw == null ? '' : raw).trim();
+            if (!v) return '';
+            if (/\s/.test(v)) return null;
+            if (allowRelative && v.charAt(0) === '/' && v.charAt(1) !== '/') return v;
+            if (/^(javascript|data|vbscript|file|blob|mailto|tel):/i.test(v)) return null;
+            if (!/^[a-z][a-z0-9+.\-]*:\/\//i.test(v)) v = 'https://' + v;
+            try {
+                const u = new URL(v);
+                if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+                if (!u.hostname || !(u.hostname.indexOf('.') > 0 || u.hostname === 'localhost')) return null;
+                return v;
+            } catch (e) { return null; }
+        }
+        function isSafeLinkUrl(u, allowRelative) {
+            u = String(u || '');
+            if (allowRelative && u.charAt(0) === '/' && u.charAt(1) !== '/') return true;
+            try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:'; } catch (e) { return false; }
+        }
+
+        function wcCollect(kind, errors) {
+            const isSocial = kind === 'social';
+            const out = [];
+            document.querySelectorAll('#wc_' + kind + '_rows .wc-dyn-row').forEach(function (row, idx) {
+                const plat = isSocial ? row.querySelector('.wc-platform').value : null;
+                const nameEl = row.querySelector('.wc-name');
+                const urlEl = row.querySelector('.wc-url');
+                const errEl = row.querySelector('.wc-err');
+                const typedName = nameEl.value.trim();
+                const rawUrl = urlEl.value.trim();
+                const name = (isSocial && plat !== 'custom') ? wcPlatformLabel(plat) : typedName;
+                if (!rawUrl && !typedName) return;                        // untouched row — ignored
+                const label = (isSocial ? 'Social link ' : 'Portal ') + (name ? '"' + name + '"' : '#' + (idx + 1));
+                let problem = '';
+                if (!name) { problem = 'Enter a name.'; nameEl.classList.add('wc-invalid'); }
+                else if (!rawUrl) { problem = 'Enter a URL.'; urlEl.classList.add('wc-invalid'); }
+                else {
+                    const clean = wcClean(rawUrl, !isSocial);
+                    if (clean === null) { problem = 'Enter a valid URL, e.g. https://example.com'; urlEl.classList.add('wc-invalid'); }
+                    else out.push(isSocial ? { platform: plat, name: name, url: clean } : { name: name, url: clean });
+                }
+                if (problem) { errEl.textContent = problem; errors.push(label + ': ' + problem); }
+            });
+            return out;
+        }
+
+        // Validates the six original URL fields plus every added row. Nothing is saved unless
+        // all of it is valid; problems are shown inline and in a summary above the Save button.
+        function wcValidateAll() {
+            const errors = [];
+            document.querySelectorAll('.wc-invalid').forEach(function (n) { n.classList.remove('wc-invalid'); });
+            document.querySelectorAll('.wc-err').forEach(function (n) { n.textContent = ''; });
+            const fixed = {};
+            [['facebook_url', 'wc_facebook', 'Facebook URL', false], ['instagram_url', 'wc_instagram', 'Instagram URL', false],
+             ['linkedin_url', 'wc_linkedin', 'LinkedIn URL', false], ['youtube_url', 'wc_youtube', 'YouTube URL', false],
+             ['sms_portal_url', 'wc_sms_portal_url', 'SMS Portal URL', true], ['voice_agent_url', 'wc_voice_agent_url', 'Voice Agent URL', true]
+            ].forEach(function (f) {
+                const el = document.getElementById(f[1]);
+                const clean = wcClean(el ? el.value : '', f[3]);
+                if (clean === null) { errors.push(f[2] + ' is not a valid URL.'); if (el) el.classList.add('wc-invalid'); fixed[f[0]] = ''; }
+                else fixed[f[0]] = clean;
+            });
+            const social = wcCollect('social', errors);
+            const portal = wcCollect('portal', errors);
+            const box = document.getElementById('wc_errors');
+            if (box) {
+                if (errors.length) {
+                    box.innerHTML = '<b>Please fix the following before saving:</b><ul>' + errors.map(function (e) { return '<li>' + escapeHTML(e) + '</li>'; }).join('') + '</ul>';
+                    box.style.display = 'block';
+                    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                } else { box.style.display = 'none'; box.innerHTML = ''; }
+            }
+            return { ok: !errors.length, errors: errors, fixed: fixed, social_links: social, portal_links: portal };
+        }
+
+        // ── Applying the added links on the public site ──────────────────────
+        function portalHost(url) {
+            try { return new URL(url, location.origin).host; } catch (e) { return ''; }
+        }
+
+        function applyExtraSocialLinks(list) {
+            const box = document.querySelector('.footer-social');
+            if (!box) return;
+            box.querySelectorAll('[data-dyn-social]').forEach(function (n) { n.remove(); });
+            const brandSrc = { facebook: 'social-facebook', instagram: 'social-instagram', linkedin: 'social-linkedin', youtube: 'social-youtube' };
+            (Array.isArray(list) ? list : []).forEach(function (l) {
+                if (!l || !l.name || !isSafeLinkUrl(l.url, false)) return;   // never put an unvetted URL in an href
+                const plat = SOCIAL_CLASS[l.platform] ? l.platform : 'custom';
+                const a = document.createElement('a');
+                a.className = 'footer-social-icon ' + SOCIAL_CLASS[plat];
+                a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.setAttribute('data-dyn-social', '1');
+                a.setAttribute('aria-label', l.name); a.title = l.name;
+                const original = brandSrc[plat] && document.getElementById(brandSrc[plat]);
+                a.innerHTML = original ? original.innerHTML : (SOCIAL_SVG[plat] || SOCIAL_SVG.custom);   // trusted, static SVG only
+                box.appendChild(a);
+            });
+        }
+
+        // Added portals are cloned from the existing SMS entry on each surface, so they inherit
+        // its layout and behaviour; only the link, label and icon (the Leomox symbol) differ.
+        function applyExtraPortals(list) {
+            const items = (Array.isArray(list) ? list : []).filter(function (p) { return p && p.name && isSafeLinkUrl(p.url, true); });
+            const clone = function (tpl) { const a = tpl.cloneNode(true); a.removeAttribute('id'); a.setAttribute('data-dyn-portal', '1'); return a; };
+
+            const cards = document.querySelector('.login-portal-cards');          // login page
+            if (cards) {
+                cards.querySelectorAll('[data-dyn-portal]').forEach(function (n) { n.remove(); });
+                const tpl = document.getElementById('loginSmsPortal');
+                if (tpl) items.forEach(function (p) {
+                    const a = clone(tpl);
+                    a.classList.remove('sms-portal-card'); a.classList.add('custom-portal-card');
+                    a.href = p.url;
+                    a.querySelector('.login-portal-icon').innerHTML = leomoxIcon();
+                    const info = a.querySelector('.login-portal-info');
+                    info.querySelector('strong').textContent = p.name;
+                    const sub = info.querySelector('span'); if (sub) sub.textContent = portalHost(p.url);
+                    cards.appendChild(a);
+                });
+            }
+
+            const dd = document.querySelector('.portal-dropdown');                // desktop launcher
+            if (dd) {
+                dd.querySelectorAll('[data-dyn-portal]').forEach(function (n) { n.remove(); });
+                const tpl = document.getElementById('navDropSmsPortal');
+                const foot = dd.querySelector('.portal-dropdown-footer');
+                const before = foot && foot.parentNode === dd ? foot : null;
+                if (tpl) items.forEach(function (p) {
+                    const a = clone(tpl);
+                    a.classList.remove('sms-option'); a.classList.add('custom-option');
+                    a.href = p.url;
+                    a.querySelector('.portal-option-icon').innerHTML = leomoxIcon();
+                    const text = a.querySelector('.portal-option-text');
+                    text.querySelector('strong').textContent = p.name;
+                    const sub = text.querySelector('small'); if (sub) sub.textContent = portalHost(p.url);
+                    dd.insertBefore(a, before);
+                });
+            }
+
+            const mob = document.getElementById('mobilePortalBtns');              // mobile menu
+            if (mob) {
+                mob.querySelectorAll('[data-dyn-portal]').forEach(function (n) { n.remove(); });
+                const tpl = document.getElementById('mobSmsPortal');
+                const out = document.getElementById('mobileLogoutBtn');
+                const before = out && out.parentNode === mob ? out : null;
+                if (tpl) items.forEach(function (p) {
+                    const a = clone(tpl);
+                    a.classList.remove('btn-sms-portal'); a.classList.add('btn-custom-portal');
+                    a.href = p.url;
+                    a.innerHTML = leomoxIcon() + ' ';
+                    a.appendChild(document.createTextNode(p.name));
+                    mob.insertBefore(a, before);
+                });
+            }
+        }
+
         function normalizeUrl(v) {
             v = (v || '').trim();
             if (!v) return '';
@@ -6950,6 +7419,8 @@
         }
 
         async function saveWebsiteContent() {
+            var vr = wcValidateAll();
+            if (!vr.ok) return;
             var c = {
                 hero_title:       document.getElementById('wc_hero_title')?.value.trim()    || '',
                 hero_subtitle:    document.getElementById('wc_hero_subtitle')?.value.trim() || '',
@@ -6965,12 +7436,14 @@
                 stat_uptime:      document.getElementById('wc_stat_uptime')?.value.trim()   || '',
                 stat_delivered:   document.getElementById('wc_stat_delivered')?.value.trim()|| '',
                 stat_clients:     document.getElementById('wc_stat_clients')?.value.trim()  || '',
-                facebook_url:     normalizeUrl(document.getElementById('wc_facebook')?.value),
-                instagram_url:    normalizeUrl(document.getElementById('wc_instagram')?.value),
-                linkedin_url:     normalizeUrl(document.getElementById('wc_linkedin')?.value),
-                youtube_url:      normalizeUrl(document.getElementById('wc_youtube')?.value),
-                sms_portal_url:   normalizeUrl(document.getElementById('wc_sms_portal_url')?.value) || '/sms-portal.html',
-                voice_agent_url:  normalizeUrl(document.getElementById('wc_voice_agent_url')?.value) || 'https://voice-agent-3mph.onrender.com/login'
+                facebook_url:     vr.fixed.facebook_url,
+                instagram_url:    vr.fixed.instagram_url,
+                linkedin_url:     vr.fixed.linkedin_url,
+                youtube_url:      vr.fixed.youtube_url,
+                sms_portal_url:   vr.fixed.sms_portal_url || '/sms-portal.html',
+                voice_agent_url:  vr.fixed.voice_agent_url || 'https://voice-agent-3mph.onrender.com/login',
+                social_links:     vr.social_links,
+                portal_links:     vr.portal_links
             };
             try {
                 var saved = await apiFetch('/site-content', { method: 'PUT', body: c });
@@ -7071,6 +7544,8 @@
                 var el = document.getElementById(id);
                 if (el) el.href = voiceUrl;
             });
+            applyExtraSocialLinks(c.social_links);
+            applyExtraPortals(c.portal_links);
         }
 
         // Apply on every page load
