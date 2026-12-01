@@ -1,3 +1,4 @@
+
 {
   "name": "leomox.app",
   "version": "1.0.0",
@@ -8,12 +9,8 @@
     "dev": "nodemon server.js",
     "db:seed": "node seed.js",
     "db:migrate": "node scripts/migrate.js",
-<<<<<<< HEAD
     "test": "node tests/hr.test.js && node tests/billing.test.js && node tests/routes.test.js && node tests/quotations.test.js",
     "captcha:check": "node scripts/check-turnstile.js"
-=======
-    "test": "node tests/hr.test.js && node tests/billing.test.js && node tests/routes.test.js && node tests/quotations.test.js"
->>>>>>> 011329ae1035c63b74fda74436789b96d2576dec
   },
   "engines": {
     "node": ">=18.0.0"
