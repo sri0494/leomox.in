@@ -1,14 +1,15 @@
 {
   "name": "leomox.app",
   "version": "1.0.0",
-  "description": "LeoMox IT Solutions \u2014 Website + HRMS portal",
+  "description": "LeoMox IT Solutions — Website + HRMS portal",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
     "db:seed": "node seed.js",
     "db:migrate": "node scripts/migrate.js",
-    "test": "node tests/hr.test.js && node tests/billing.test.js && node tests/routes.test.js && node tests/quotations.test.js"
+    "test": "node tests/hr.test.js && node tests/billing.test.js && node tests/routes.test.js && node tests/quotations.test.js",
+    "captcha:check": "node scripts/check-turnstile.js"
   },
   "engines": {
     "node": ">=18.0.0"

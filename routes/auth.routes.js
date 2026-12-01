@@ -1,4 +1,5 @@
 'use strict';
+const verifyTurnstile = require('../utils/turnstile');
 const express = require('express');
 const jwt     = require('jsonwebtoken');
 const bcrypt  = require('bcryptjs');
@@ -24,6 +25,19 @@ function publicUser(u) {
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   try {
+    const { id, password } = req.body || {};
+    const { id, password, captchaToken } = req.body || {};
+
+    const captchaValid = await verifyTurnstile(
+      captchaToken,
+    req.ip
+);
+
+if (!captchaValid) {
+  return res.status(403).json({
+    error: 'CAPTCHA verification failed. Please try again.'
+  });
+}
     const { id, password } = req.body || {};
     if (!id || !password) return res.status(400).json({ error: 'User ID and password are required' });
 
