@@ -427,6 +427,9 @@ explanation now is that the deployed server isn't running the latest
 picked up this version, and checking the browser console / Network tab
 for the actual PUT request's response on a click.
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 011329ae1035c63b74fda74436789b96d2576dec
 
 ## Quotation & Invoice Business Module (this pass)
 
@@ -600,5 +603,8 @@ resolve its own tbody id via `this.closest('tbody').id` rather than relying
 on a fallback, and verified by extracting the actual functions and running
 them against a mock DOM with both containers populated simultaneously —
 each now correctly totals only its own rows regardless of what else is open.
+<<<<<<< HEAD
 =======
 >>>>>>> e8e435ed193464fb64a76e9153b7b518c7928cf9
+=======
+>>>>>>> 011329ae1035c63b74fda74436789b96d2576dec
