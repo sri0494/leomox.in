@@ -4481,7 +4481,7 @@
         // All auth/data now lives server-side (Express + Neon Postgres).
         // `credentials:'include'` sends the httpOnly session cookie set by
         // POST /api/auth/login.
-        const API = '/api';
+        const API = 'https://leomox-in.onrender.com/api';
         async function apiFetch(path, opts = {}) {
             const token = localStorage.getItem('lm_token');
             const res = await fetch(API + path, {
