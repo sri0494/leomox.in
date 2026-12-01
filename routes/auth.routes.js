@@ -1,9 +1,47 @@
 
+'use strict';
+
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const { sql } = require('../db');
+const { requireAuth } = require('../middleware/auth');
+const audit = require('../utils/audit');
+const verifyTurnstile = require('../utils/turnstile');
+
+const router = express.Router();
+
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '8h';
+
+// Generate JWT token
+function signToken(user) {
+  return jwt.sign(
+    {
+      id: user.id,
+      name: user.name,
+      role: user.role
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
+}
+
+// Return public user details
+function publicUser(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    role: user.role,
+    active: user.active
+  };
+}
+
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   try {
     const { id, password, captchaToken } = req.body || {};
 
+    // Validate login fields
     if (!id || !password) {
       return res.status(400).json({
         error: 'User ID and password are required'
@@ -11,7 +49,10 @@ router.post('/login', async (req, res) => {
     }
 
     // Verify Cloudflare Turnstile CAPTCHA
-    const captchaValid = await verifyTurnstile(captchaToken, req.ip);
+    const captchaValid = await verifyTurnstile(
+      captchaToken,
+      req.ip
+    );
 
     if (!captchaValid) {
       return res.status(403).json({
@@ -19,8 +60,10 @@ router.post('/login', async (req, res) => {
       });
     }
 
+    // Find user
     const rows = await sql`
-      SELECT * FROM users WHERE id = ${String(id).trim()}
+      SELECT * FROM users
+      WHERE id = ${String(id).trim()}
     `;
 
     const user = rows[0];
@@ -31,32 +74,160 @@ router.post('/login', async (req, res) => {
       });
     }
 
+    // Check account status
     if (!user.active) {
       return res.status(403).json({
         error: 'This account has been disabled. Contact an administrator.'
       });
     }
 
-    const ok = await bcrypt.compare(String(password), user.password);
+    // Verify password
+    const passwordValid = await bcrypt.compare(
+      String(password),
+      user.password
+    );
 
-    if (!ok) {
+    if (!passwordValid) {
       return res.status(401).json({
         error: 'Invalid user ID or password'
       });
     }
 
+    // Generate token
     const token = signToken(user);
 
+    // Record login activity
     await audit.log(req, {
       action: 'login',
       module: 'auth',
       recordId: user.id
     });
 
-    res.json({ token, user: publicUser(user) });
+    return res.json({
+      token,
+      user: publicUser(user)
+    });
 
   } catch (err) {
     console.error('Login error:', err);
-    res.status(500).json({ error: 'Login failed' });
+    return res.status(500).json({
+      error: 'Login failed'
+    });
   }
 });
+
+// POST /api/auth/logout
+router.post('/logout', requireAuth, async (req, res) => {
+  try {
+    await audit.log(req, {
+      action: 'logout',
+      module: 'auth',
+      recordId: req.user.id
+    });
+
+    return res.json({ ok: true });
+
+  } catch (err) {
+    console.error('Logout error:', err);
+    return res.status(500).json({
+      error: 'Logout failed'
+    });
+  }
+});
+
+// GET /api/auth/me
+router.get('/me', requireAuth, async (req, res) => {
+  try {
+    const rows = await sql`
+      SELECT id, name, role, active
+      FROM users
+      WHERE id = ${req.user.id}
+    `;
+
+    const user = rows[0];
+
+    if (!user || !user.active) {
+      return res.status(401).json({
+        error: 'Session no longer valid'
+      });
+    }
+
+    return res.json({ user });
+
+  } catch (err) {
+    console.error('Auth/me error:', err);
+    return res.status(500).json({
+      error: 'Server error'
+    });
+  }
+});
+
+// POST /api/auth/change-password
+router.post('/change-password', requireAuth, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        error: 'Current and new password are required'
+      });
+    }
+
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({
+        error: 'New password must be at least 6 characters'
+      });
+    }
+
+    const rows = await sql`
+      SELECT * FROM users
+      WHERE id = ${req.user.id}
+    `;
+
+    const user = rows[0];
+
+    if (!user) {
+      return res.status(404).json({
+        error: 'User not found'
+      });
+    }
+
+    const passwordValid = await bcrypt.compare(
+      String(currentPassword),
+      user.password
+    );
+
+    if (!passwordValid) {
+      return res.status(401).json({
+        error: 'Current password is incorrect'
+      });
+    }
+
+    const hash = await bcrypt.hash(
+      String(newPassword),
+      12
+    );
+
+    await sql`
+      UPDATE users
+      SET password = ${hash}
+      WHERE id = ${user.id}
+    `;
+
+    await audit.log(req, {
+      action: 'change_password',
+      module: 'auth',
+      recordId: user.id
+    });
+
+    return res.json({ ok: true });
+
+  } catch (err) {
+    console.error('Change password error:', err);
+    return res.status(500).json({
+      error: 'Server error'
+    });
+  }
+});
+
+module.exports = router;
