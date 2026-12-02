@@ -26,13 +26,23 @@ if (!process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY || !process.env.CLOUDFLARE_TURN
 
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 
-const allowedOrigins = (process.env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean);
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin||allowedOrigins.length===0||allowedOrigins.includes(origin)) cb(null,true);
-    else { const e = new Error('CORS: origin not allowed'); e.status = 403; cb(e); }
-  },
-  credentials: true
+// Allowed origins: ALLOWED_ORIGINS (comma separated; trailing slashes ignored)
+// plus Render's own URL. Requests from the site's OWN host are always allowed
+// (browsers send an Origin header even on same-origin POSTs, which is what was
+// triggering "CORS: origin not allowed" on login and the contact form).
+const normOrigin = (o) => String(o || '').trim().replace(/\/+$/, '').toLowerCase();
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map(normOrigin).filter(Boolean);
+if (process.env.RENDER_EXTERNAL_URL) allowedOrigins.push(normOrigin(process.env.RENDER_EXTERNAL_URL));
+
+app.use(cors((req, cb) => {
+  const origin = req.header('Origin');
+  let ok = !origin || allowedOrigins.length === 0 || allowedOrigins.includes(normOrigin(origin));
+  if (!ok) {
+    try { ok = new URL(origin).host.toLowerCase() === String(req.headers.host || '').toLowerCase(); } catch (_) {}
+  }
+  if (ok) return cb(null, { origin: true, credentials: true });
+  const e = new Error('CORS: origin not allowed'); e.status = 403;
+  cb(e);
 }));
 
 app.use(express.json({ limit: '10mb' }));

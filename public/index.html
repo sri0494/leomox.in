@@ -4468,7 +4468,7 @@
         // `credentials:'include'` sends the httpOnly session cookie set by
         // POST /api/auth/login.
         function _escLM(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-        const API = 'https://leomox-in.onrender.com/api';
+        const API = location.protocol.startsWith('http') ? location.origin + '/api' : 'https://leomox-in.onrender.com/api'; // same-origin when served by the app
         async function apiFetch(path, opts = {}) {
             const token = localStorage.getItem('lm_token');
             const res = await fetch(API + path, {
