@@ -62,8 +62,14 @@ async function notifyByEmail(entry) {
 router.post('/', async (req, res) => {
   try {
     const { name, mobile, email, service, company, message } = req.body || {};
-    const cleanName = (name || '').trim();
-    const cleanMobile = (mobile || '').trim();
+    const cleanName = String(name || '').trim();
+    const cleanMobile = String(mobile || '').trim();
+    const LIMITS = { name: 120, mobile: 30, email: 200, service: 120, company: 200, message: 3000 };
+    for (const [k, v] of Object.entries({ name, mobile, email, service, company, message })) {
+      if (v != null && String(v).length > LIMITS[k]) {
+        return res.status(400).json({ error: `${k} is too long` });
+      }
+    }
     const digits = cleanMobile.replace(/[^0-9]/g, '');
 
     if (!cleanName) return res.status(400).json({ error: 'Name is required' });

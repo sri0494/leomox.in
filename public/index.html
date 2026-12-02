@@ -2289,6 +2289,11 @@
             .hrms-content { padding: 0.7rem 0.5rem; }
         }
 
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
         }
 
         #hrms { padding-top: 7rem; }
@@ -4199,7 +4204,7 @@
         </div>
     </footer>
 
-    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    <script>
         // ── Loading Overlay ───────────────────────────────────────────────
         const loadingOverlay = document.getElementById('loading-overlay');
 
@@ -4216,25 +4221,6 @@
                 try { await callback(); } finally { loadingOverlay.classList.add('hide'); }
             }, 600);
         }
-
-        // Restore an existing session (httpOnly cookie) on page reload, so a
-        // refresh doesn't drop you back to the HRMS login screen unnecessarily.
-        // Only matters if the page happens to load directly into the hrms view;
-        // showPage() falls back to the login page otherwise.
-        (async function restoreSession() {
-            const token = localStorage.getItem('lm_token');
-            if (!token) { setTimeout(updateMobileNav, 200); return; }
-            try {
-                const data = await apiFetch('/auth/me');
-                HRMS.currentUser = data.user;
-                await loadHRMSData();
-                resetSessionTimer();
-            } catch (e) {
-                localStorage.removeItem('lm_token');
-                HRMS.currentUser = null;
-            }
-            setTimeout(updateMobileNav, 200);
-        })();
 
         // ── SPA Page Routing ──────────────────────────────────────────────
         const ALL_SECTIONS = [
@@ -4481,6 +4467,7 @@
         // All auth/data now lives server-side (Express + Neon Postgres).
         // `credentials:'include'` sends the httpOnly session cookie set by
         // POST /api/auth/login.
+        function _escLM(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
         const API = 'https://leomox-in.onrender.com/api';
         async function apiFetch(path, opts = {}) {
             const token = localStorage.getItem('lm_token');
@@ -4817,9 +4804,9 @@
         }
 
         function hrmsLogout() {
+            apiFetch('/auth/logout', { method: 'POST' }).catch(() => {}); // send while token still present
             localStorage.removeItem('lm_token');
             HRMS.currentUser = null;
-            apiFetch('/auth/logout', { method: 'POST' }).catch(() => {});
             updateMobileNav();
             showLoadingThen(() => showPage('login'));
         }
@@ -4890,6 +4877,28 @@
             }
         }
         window.updateMobileNav = updateMobileNav;
+
+        // Restore an existing session on page reload (runs after API/HRMS/_cache are declared)
+        async function restoreSession() {
+            const token = localStorage.getItem('lm_token');
+            if (!token) { updateMobileNav(); return; }
+            try {
+                const data = await apiFetch('/auth/me');
+                HRMS.currentUser = data.user;
+                await loadHRMSData();
+                resetSessionTimer();
+            } catch (e) {
+                localStorage.removeItem('lm_token');
+                HRMS.currentUser = null;
+            }
+            updateMobileNav();
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', restoreSession);
+        } else {
+            restoreSession();
+        }
+
 
         // ── Reset Data ────────────────────────────────────────────────────
         // ── Permission Check ──────────────────────────────────────────────
@@ -7898,9 +7907,9 @@
             }
             var sc2 = HRMS.siteContent;
             var fallbacks = [
-                'I am not sure about that! Our team can help. 😊<br>📞 <a href="tel:' + sc2.phone + '">' + sc2.phone + '</a> | ✉️ <a href="mailto:' + sc2.email + '">' + sc2.email + '</a>',
-                'Great question! Please contact our team:<br>📞 <a href="tel:' + sc2.phone + '">' + sc2.phone + '</a> | ' + (sc2.working_hours||'Mon-Sat, 9AM-6PM'),
-                'For detailed info, reach our experts:<br>✉️ <a href="mailto:' + sc2.email + '">' + sc2.email + '</a> | 📞 <a href="tel:' + sc2.phone + '">' + sc2.phone + '</a>'
+                'I am not sure about that! Our team can help. 😊<br>📞 <a href="tel:' + _escLM(sc2.phone) + '">' + _escLM(sc2.phone) + '</a> | ✉️ <a href="mailto:' + _escLM(sc2.email) + '">' + _escLM(sc2.email) + '</a>',
+                'Great question! Please contact our team:<br>📞 <a href="tel:' + _escLM(sc2.phone) + '">' + _escLM(sc2.phone) + '</a> | ' + _escLM(sc2.working_hours||'Mon-Sat, 9AM-6PM'),
+                'For detailed info, reach our experts:<br>✉️ <a href="mailto:' + _escLM(sc2.email) + '">' + _escLM(sc2.email) + '</a> | 📞 <a href="tel:' + _escLM(sc2.phone) + '">' + _escLM(sc2.phone) + '</a>'
             ];
             return fallbacks[Math.floor(Math.random() * fallbacks.length)];
         }

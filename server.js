@@ -13,8 +13,16 @@ const { employeeForUser } = require('./utils/employee');
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
-app.set('trust proxy', 1);
-app.set('json replacer', hr.jsonReplacer); // DATE columns -> 'YYYY-MM-DD' (not ISO timestamps) // needed on Render/Railway so req.ip and rate-limit work behind their proxy
+app.set('trust proxy', 1); // needed on Render/Railway so req.ip and rate-limit work behind their proxy
+app.set('json replacer', hr.jsonReplacer); // DATE columns -> 'YYYY-MM-DD' (not ISO timestamps)
+
+// Fail fast on missing config instead of 500s at first login
+for (const k of ['DATABASE_URL', 'JWT_SECRET']) {
+  if (!process.env[k]) { console.error(`FATAL: ${k} is not set`); process.exit(1); }
+}
+if (!process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY || !process.env.CLOUDFLARE_TURNSTILE_SITE_KEY) {
+  console.warn('WARN: Turnstile keys not set - login CAPTCHA cannot succeed until both are configured');
+}
 
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 
@@ -22,7 +30,7 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS||'').split(',').map(s=>s.tri
 app.use(cors({
   origin: (origin, cb) => {
     if (!origin||allowedOrigins.length===0||allowedOrigins.includes(origin)) cb(null,true);
-    else cb(new Error('CORS: origin not allowed'));
+    else { const e = new Error('CORS: origin not allowed'); e.status = 403; cb(e); }
   },
   credentials: true
 }));
@@ -30,7 +38,7 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use('/api/auth/login', rateLimit({ windowMs:15*60*1000, max:10, message:{error:'Too many login attempts'} }));
+app.use('/api/auth/login', rateLimit({ windowMs:15*60*1000, max:10, skipSuccessfulRequests:true, message:{error:'Too many login attempts'} }));
 app.use('/api/', rateLimit({ windowMs:60*1000, max:500, message:{error:'Too many requests'} }));
 
 /* ── Health check (for Render) ── */
@@ -102,10 +110,13 @@ app.use(express.static(publicDir, { maxAge: process.env.NODE_ENV==='production'?
 app.get('*', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.use((err, req, res, _next) => {
   if (err && err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Malformed JSON body' });
-  console.error(err.message);
+  if (err && err.status === 403) return res.status(403).json({ error: err.message });
+  console.error(err && err.message);
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+process.on('unhandledRejection', (r) => console.error('Unhandled rejection:', r));
+
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 LeoMox HRMS → http://localhost:${PORT}  (${process.env.NODE_ENV||'development'})`);
 });

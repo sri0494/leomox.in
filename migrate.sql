@@ -145,6 +145,12 @@ CREATE TABLE IF NOT EXISTS salary_components (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- De-duplicate rows created by earlier runs, then enforce uniqueness so
+-- re-running this file (npm run db:migrate on every deploy) never duplicates.
+DELETE FROM salary_components a USING salary_components b
+  WHERE a.id > b.id AND a.name = b.name;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_salary_components_name ON salary_components(name);
+
 INSERT INTO salary_components (name, type, is_fixed) VALUES
   ('Basic',                  'earning',   TRUE),
   ('HRA',                    'earning',   FALSE),
@@ -164,7 +170,7 @@ INSERT INTO salary_components (name, type, is_fixed) VALUES
   ('Employer PF',            'employer',  FALSE),
   ('Employer ESI',           'employer',  FALSE),
   ('Gratuity Provision',     'employer',  FALSE)
-ON CONFLICT DO NOTHING;
+ON CONFLICT (name) DO NOTHING;
 
 -- ── Employee Salary Structure ─────────────────────────────────
 CREATE TABLE IF NOT EXISTS employee_salary (

@@ -1,4 +1,3 @@
-
 'use strict';
 
 const express = require('express');
@@ -36,6 +35,16 @@ function publicUser(user) {
   };
 }
 
+// GET /api/auth/captcha-config  (public: frontend needs the Turnstile site key)
+router.get('/captcha-config', (req, res) => {
+  const siteKey = process.env.CLOUDFLARE_TURNSTILE_SITE_KEY || '';
+  const enabled = !!(siteKey && process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY);
+  res.json({ enabled, siteKey: enabled ? siteKey : '' });
+});
+
+// Dummy hash so unknown-user logins take the same time as wrong-password ones
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
+
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   try {
@@ -56,7 +65,8 @@ router.post('/login', async (req, res) => {
 
     if (!captchaValid) {
       return res.status(403).json({
-        error: 'CAPTCHA verification failed. Please try again.'
+        error: 'CAPTCHA verification failed. Please try again.',
+        captcha: true
       });
     }
 
@@ -69,6 +79,7 @@ router.post('/login', async (req, res) => {
     const user = rows[0];
 
     if (!user) {
+      await bcrypt.compare(String(password), DUMMY_HASH);
       return res.status(401).json({
         error: 'Invalid user ID or password'
       });

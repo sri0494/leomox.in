@@ -1,3 +1,5 @@
+'use strict';
+
 const VERIFY_URL =
   'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
@@ -19,12 +21,16 @@ async function verifyTurnstile(token, remoteIp) {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded'
       },
-      body
+      body,
+      signal: AbortSignal.timeout(8000)
     });
 
     if (!response.ok) return false;
 
     const result = await response.json();
+    if (result.success !== true) {
+      console.warn('Turnstile rejected:', (result['error-codes'] || []).join(', '));
+    }
     return result.success === true;
   } catch (error) {
     console.error('Turnstile verification failed:', error.message);

@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const VERIFY_URL =
@@ -31,8 +30,11 @@ async function main() {
 
     const result = await response.json();
 
+    const codes = result['error-codes'] || [];
+
     if (
-      result['error-codes']?.includes('invalid-input-secret')
+      codes.includes('invalid-input-secret') ||
+      codes.includes('missing-input-secret')
     ) {
       console.error('FAIL: Cloudflare rejected the Secret Key.');
       process.exitCode = 1;
@@ -40,7 +42,7 @@ async function main() {
     }
 
     console.log('Cloudflare verification endpoint reachable.');
-    console.log('Secret Key accepted:', result.success === false);
+    console.log('Secret Key accepted:', true);
     console.log('Test token correctly rejected:', result.success === false);
   } catch (error) {
     console.error('CAPTCHA check failed:', error.message);
